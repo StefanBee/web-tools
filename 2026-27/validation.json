@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-11-29T00:48:08+00:00",
-  "games_archived": 282,
-  "games_reprocessed": 282,
-  "games_validated": 282,
-  "games_with_mismatches": 85,
-  "games_without_mismatches": 197,
+  "updated_at": "2026-11-29T19:32:18+00:00",
+  "games_archived": 286,
+  "games_reprocessed": 286,
+  "games_validated": 286,
+  "games_with_mismatches": 87,
+  "games_without_mismatches": 199,
   "team_metric_mismatches": 88,
-  "player_metric_mismatches": 256,
+  "player_metric_mismatches": 260,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 561,
+        "matched": 569,
         "mismatch": 3
       },
       "blk": {
-        "matched": 545,
+        "matched": 553,
         "mismatch": 19
       },
       "fga": {
-        "matched": 548,
+        "matched": 556,
         "mismatch": 16
       },
       "fgm": {
-        "matched": 563,
+        "matched": 571,
         "mismatch": 1
       },
       "fta": {
-        "matched": 564,
+        "matched": 572,
         "mismatch": 0
       },
       "ftm": {
-        "matched": 564,
+        "matched": 572,
         "mismatch": 0
       },
       "pf": {
-        "matched": 554,
+        "matched": 562,
         "mismatch": 10
       },
       "reb": {
-        "matched": 550,
+        "matched": 558,
         "mismatch": 14
       },
       "stl": {
-        "matched": 556,
+        "matched": 564,
         "mismatch": 8
       },
       "to": {
-        "matched": 555,
+        "matched": 563,
         "mismatch": 9
       },
       "tpa": {
-        "matched": 556,
+        "matched": 564,
         "mismatch": 8
       },
       "tpm": {
-        "matched": 564,
+        "matched": 572,
         "mismatch": 0
       }
     },
     "player": {
       "ast": {
-        "matched": 6258,
+        "matched": 6342,
         "mismatch": 33
       },
       "blk": {
-        "matched": 6272,
+        "matched": 6356,
         "mismatch": 19
       },
       "fga": {
-        "matched": 6262,
+        "matched": 6346,
         "mismatch": 29
       },
       "fgm": {
-        "matched": 6286,
+        "matched": 6370,
         "mismatch": 5
       },
       "fta": {
-        "matched": 6287,
+        "matched": 6371,
         "mismatch": 4
       },
       "ftm": {
-        "matched": 6289,
+        "matched": 6373,
         "mismatch": 2
       },
       "pf": {
-        "matched": 6276,
+        "matched": 6360,
         "mismatch": 15
       },
       "pts": {
-        "matched": 6284,
+        "matched": 6368,
         "mismatch": 7
       },
       "reb": {
-        "matched": 6235,
-        "mismatch": 56
+        "matched": 6317,
+        "mismatch": 58
       },
       "stl": {
-        "matched": 6245,
-        "mismatch": 46
+        "matched": 6327,
+        "mismatch": 48
       },
       "to": {
-        "matched": 6265,
+        "matched": 6349,
         "mismatch": 26
       },
       "tpa": {
-        "matched": 6279,
+        "matched": 6363,
         "mismatch": 12
       },
       "tpm": {
-        "matched": 6289,
+        "matched": 6373,
         "mismatch": 2
       }
     }
@@ -2869,6 +2869,38 @@
       "metric": "blk",
       "official": 6,
       "observed": 5
+    },
+    {
+      "game_id": "401910048",
+      "scope": "player",
+      "entity_id": "2580365",
+      "metric": "stl",
+      "official": 1,
+      "observed": 0
+    },
+    {
+      "game_id": "401910048",
+      "scope": "player",
+      "entity_id": "4398207",
+      "metric": "stl",
+      "official": 1,
+      "observed": 2
+    },
+    {
+      "game_id": "401910049",
+      "scope": "player",
+      "entity_id": "4278073",
+      "metric": "reb",
+      "official": 0,
+      "observed": 1
+    },
+    {
+      "game_id": "401910049",
+      "scope": "player",
+      "entity_id": "4683778",
+      "metric": "reb",
+      "official": 5,
+      "observed": 4
     }
   ],
   "note": "A matching full-game total does not prove every per-period split is correct; live ESPN feed can be corrected."
