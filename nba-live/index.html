@@ -436,7 +436,7 @@ function game(){return state.games.find(function(g){return g.id===state.id})||nu
 function selectGame(id){
  if(!state.games.some(function(g){return g.id===id}))return;
  var changed=state.id!==id||!state.raw;
- state.id=id;state.serial++;state.fetching=false;state.raw=null;state.timeoutData=null;state.followCurrent=true;state.period=currentPeriod();state.inspector=null;$('inspector-overlay').hidden=true;state.lastSync=0;state.error='';state.players={away:[],home:[]};state.extras={away:[],home:[]};state.onCourt={away:new Set(),home:new Set()};
+ state.id=id;breakCountdown.key='';breakCountdown.started=0;state.serial++;state.fetching=false;state.raw=null;state.timeoutData=null;state.followCurrent=true;state.period=currentPeriod();state.inspector=null;$('inspector-overlay').hidden=true;state.lastSync=0;state.error='';state.players={away:[],home:[]};state.extras={away:[],home:[]};state.onCourt={away:new Set(),home:new Set()};
  state.cursor.away.row='';state.cursor.home.row='';
  try{localStorage.setItem('nba-live-last-game',id)}catch(_){}
  updatePicker();render();
@@ -554,7 +554,7 @@ function calculateTimeouts(raw,g){
  });
  return {counts:byPeriod,complete:plays.length>0&&minPeriod===1};
 }
-function latestTimeout(raw,g){
+function latestTimeoutInfo(raw,g){
  var st=g.status||{},per=Number(st.period||0),clock=String(st.displayClock||'').trim();
  var plays=allPlays(raw);
  for(var i=plays.length-1;i>=0;i--){
@@ -562,29 +562,59 @@ function latestTimeout(raw,g){
   if(n!==per)continue;
   var type=playType(p),txt=String(p.text||'');
   if(/substitution|substitute|lineup|instant replay|video review/i.test(type+' '+txt))continue;
-  if(!timeoutPlay(p))return '';
+  if(!timeoutPlay(p))return null;
   var playClock=String((p.clock||{}).displayValue||p.clock||'').trim();
-  if(clock&&playClock&&clock!==playClock)return '';
-  if(nonTeamTimeout(p))return 'OFFICIAL TIMEOUT';
+  if(clock&&playClock&&clock!==playClock)return null;
+  var key='TO:'+per+':'+String(p.id||p.playId||p.sequenceNumber||playClock+':'+i);
+  if(nonTeamTimeout(p))return {label:'OFFICIAL TIMEOUT',key:key,seconds:0};
   var teamId=playTeamId(p,g),team=teamId===g.away.id?g.away:teamId===g.home.id?g.home:null;
-  return (team?team.abbr+' ':'')+'TIMEOUT';
+  // First two charged team timeouts per regulation quarter are mandatory
+  // broadcast breaks. Without broadcast metadata use the local-TV estimate.
+  var seen=new Set(),timeouts=0;
+  for(var j=0;j<=i;j++){
+   var event=plays[j];if(readPeriod(event)!==per||!timeoutPlay(event)||nonTeamTimeout(event))continue;
+   var id=String(event.id||event.playId||event.sequenceNumber||'index:'+j);
+   if(seen.has(id))continue;
+   seen.add(id);timeouts++;
+  }
+  return {label:(team?team.abbr+' ':'')+'TIMEOUT',key:key,seconds:per<=4&&timeouts<=2?165:75};
  }
- return '';
+ return null;
+}
+function latestTimeout(raw,g){
+ var info=latestTimeoutInfo(raw,g);
+ return info?info.label:'';
 }
 function liveStateLabel(g,raw){
  var st=g.status||{},s=statusOf(g),per=Number(st.period||0),clock=String(st.displayClock||''),detail=[(st.type||{}).shortDetail,(st.type||{}).detail,(st.type||{}).description,(st.type||{}).name,st.detail].filter(Boolean).join(' ');
  if(s===3)return {label:per>4?'FINAL · '+periodLabel(per):'FINAL',isBreak:false};
  if(s!==2)return {label:(st.type||{}).shortDetail||'SCHEDULED',isBreak:false};
- if(/half[\s-]?time|end of (?:the )?(?:2nd|second) quarter/i.test(detail))return {label:'HALFTIME',isBreak:true};
+ if(/half[\s-]?time|end of (?:the )?(?:2nd|second) quarter/i.test(detail))
+  return {label:'HALFTIME',isBreak:true,key:'HALF:'+per,seconds:900};
  var plays=allPlays(raw),last=plays.slice().reverse().find(function(p){return readPeriod(p)===per&&!/substitution/i.test(playType(p))})||{};
  var lastText=String(last.text||'')+' '+playType(last);
- if(per===2&&/end of (?:the )?(?:2nd|second) (?:quarter|period)|halftime/i.test(lastText))return {label:'HALFTIME',isBreak:true};
+ if(per===2&&/end of (?:the )?(?:2nd|second) (?:quarter|period)|halftime/i.test(lastText))
+  return {label:'HALFTIME',isBreak:true,key:'HALF:'+per,seconds:900};
  if(/end of (?:period|quarter|q[1-4])|end of (?:the )?(?:first|second|third|fourth|1st|2nd|3rd|4th) (?:quarter|period)|intermission|quarter break/i.test(detail+ ' '+lastText)&&/^(?:0:00(?:\.0)?|00:00)$/.test(clock)){
-  return {label:periodLabel(per)+' BREAK',isBreak:true};
+  return {label:periodLabel(per)+' BREAK',isBreak:true,key:'BREAK:'+per,seconds:150};
  }
- var timeout=latestTimeout(raw,g);
- if(timeout)return {label:timeout+' · '+periodLabel(per)+' '+clock,isBreak:true};
+ var timeout=latestTimeoutInfo(raw,g);
+ if(timeout)return {label:timeout.label,isBreak:true,key:timeout.key,seconds:timeout.seconds};
  return {label:periodLabel(per)+' · '+clock,isBreak:false};
+}
+// Kept only in this page's memory. Reloading or switching games discards it.
+// The existing 1-second score repaint updates the text; no new timer or API.
+var breakCountdown={key:'',started:0};
+function timedBreakLabel(g,live,now){
+ if(!g||!live||!live.isBreak||!live.key||!live.seconds){
+  breakCountdown.key='';breakCountdown.started=0;
+  return live?live.label:'—';
+ }
+ var key=String(g.id)+':'+live.key;
+ if(breakCountdown.key!==key){breakCountdown.key=key;breakCountdown.started=now}
+ var left=Math.ceil(live.seconds-(now-breakCountdown.started)/1000);
+ if(left<=0)return live.label;
+ return live.label+' (~'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')';
 }
 
 /* Official ESPN team box score (whole game). Do not reconstruct ALL from plays.
@@ -1307,7 +1337,7 @@ function renderScore(){
    $('scoring-run').title='Unanswered points · game-clock time since the first basket';
   }
   var live=liveStateLabel(g,state.raw);
-  $('game-state').textContent=live.label;
+  $('game-state').textContent=timedBreakLabel(g,live,Date.now());
   $('game-state').classList.toggle('subtle',s!==2);
   $('game-state').classList.toggle('break',live.isBreak);
   $('game-note').textContent=(g.venue?g.venue+' · ':'')+'Away @ Home · '+(state.lastSync?'Box score refreshed':'Waiting for live data');
@@ -1328,7 +1358,7 @@ function renderScore(){
   $('title-home').textContent=g.home.name.toUpperCase()+' · '+g.home.abbr+' · HOME';
   $('mobile-away-label').textContent=g.away.abbr+' · AWAY';
   $('mobile-home-label').textContent=g.home.abbr+' · HOME';
- }else{$('game-state').textContent='—';$('timeouts').hidden=true;$('scoring-run').hidden=true}
+ }else{breakCountdown.key='';breakCountdown.started=0;$('game-state').textContent='—';$('timeouts').hidden=true;$('scoring-run').hidden=true}
  var age=state.lastSync?Math.round((Date.now()-state.lastSync)/1000):null;
  var stale=age!==null&&age>35;
  var dot=$('dot');dot.className='dot'+(state.error||stale?' error':g&&statusOf(g)===2?' live':'');

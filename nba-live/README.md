@@ -111,3 +111,22 @@ ESPN's endpoints are undocumented and may change, become unavailable or refuse c
 `Ctrl+K` can be intercepted by some browsers or browser extensions, so `/` is the reliable alternative. Full-screen/OS-reserved shortcuts remain under browser control.
 
 The app does not store personal data; localStorage is only used to remember the last selected game.
+
+
+## Minimal break countdown
+
+When ESPN recognizes a live timeout, quarter break or halftime, the existing
+score header shows a single approximate countdown such as
+`BOS TIMEOUT (~1:04)` or `HALFTIME (~10:31)`.
+The team/break label stays visible even if the estimate expires before
+ESPN reports play has resumed.
+
+The countdown starts when the app **first observes** the break, so it may be
+late if the page was opened mid-break or ESPN's feed is delayed.
+Estimates use 15:00 for halftime, 2:30 for quarter breaks,
+2:45 for the first two regulation-quarter timeouts (local broadcast baseline),
+and 1:15 for other team timeouts. National broadcasts can be longer.
+Only the text is updated through the existing 1-second score render.
+No added requests, timers, storage writes, countdown history or UI elements:
+the start timestamp exists in memory only and is discarded on refresh or
+when switching games.
