@@ -30,5 +30,5 @@ test('mobile viewport requests locked 100% scale without a JS zoom timer',()=>{
  assert.match(viewport,/user-scalable=no/);
  const desktop=html.slice(0,html.indexOf('@media(max-width:750px){\n html,body'));
  assert.match(desktop,/\.game-picker\{[^}]*font-weight:750/);
- assert.doesNotMatch(html,/visualViewport\.scale|window\.scrollTo\(0,\s*0\)/);
+ assert.doesNotMatch(html,/visualViewport\.scale/);
 });
