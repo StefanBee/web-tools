@@ -149,3 +149,18 @@ change, open Firefox's website menu and set Page Zoom to 100% once.
 The zoom lock only controls webpage gestures, not Firefox's own site setting.
 This intentionally prevents pinch magnification on mobile, which may affect
 users who depend on zoom accessibility.
+
+
+### Unsuccessful coach challenges and timeout reconciliation
+
+An ESPN **coach's challenge outcome** explicitly saying the team was
+`charged with a timeout` counts as a charged timeout, even when ESPN does
+not include a matching `Full Timeout` event. Successful challenges that
+`retain their timeout` never create an additional charge. A matching
+team/period/clock `Full Timeout` event already counts the same failed
+challenge, so it is not double-counted. Because ESPN's compact situation
+field sometimes lags these challenge outcomes (e.g. Portland's failed
+challenge with 1.8 seconds in Q4 against New Orleans on Nov 29, 2026),
+the live display can reconcile a stale official remaining-count with the
+complete play-by-play count only when a specific charged challenge explains
+the difference and no inferred mandatory charge affects that team.

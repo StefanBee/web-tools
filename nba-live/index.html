@@ -535,6 +535,14 @@ function nonTeamTimeout(p){
  if(mandatoryTimeoutPlay(p))return false;
  return /(?:official|media|television|tv|referee|commercial)[\s-]*(?:team[\s-]*)?time[\s-]?out|time[\s-]?out[\s-]*(?:official|media|tv)/i.test(String(p.text||'')+' '+playType(p));
 }
+function chargedChallengeTimeout(p){
+ // A challenge upheld by replay is unsuccessful, costing a timeout.
+ // A successful challenge explicitly retains its timeout instead.
+ var type=playType(p),desc=String(p.text||'');
+ return /coach[\u2019']?s?\s+challenge/i.test(type+' '+desc)&&
+  /\bcharged\s+(?:with\s+)?(?:a\s+)?time[\s-]?out\b/i.test(desc)&&
+  !/\bretain(?:s|ed)?\b[^.]*\btime[\s-]?out\b/i.test(desc);
+}
 function playTeamId(p,g){
  var given=String((p.team||{}).id||p.teamId||'');
  if(given===g.away.id||given===g.home.id)return given;
@@ -555,7 +563,7 @@ function timeoutClockSeconds(clock){
 }
 function calculateTimeouts(raw,g){
  var plays=allPlays(raw),byPeriod={},seen=new Set(),minPeriod=99,
-  quarterTeams={},quarterPlays=new Set(),approx={};
+  quarterTeams={},quarterPlays=new Set(),approx={},chargedChallenges={};
  function credit(period,id,inferred){
   var bucket=period<=4?'REG':String(period);
   if(!byPeriod[bucket])byPeriod[bucket]={};
@@ -574,13 +582,29 @@ function calculateTimeouts(raw,g){
   var ca=timeoutClockSeconds(a.play.clock),cb=timeoutClockSeconds(b.play.clock);
   return ca!==null&&cb!==null&&ca!==cb?cb-ca:a.index-b.index;
  });
+ // Some failed challenges generate BOTH a Full Timeout play and a challenge
+ // result at the same clock. They represent one charge, not two.
+ var fullTimeoutClocks=new Set();
  ordered.forEach(function(entry){
-  var p=entry.play,per=readPeriod(p);
+  var p=entry.play,per=readPeriod(p),id=playTeamId(p,g),
+   clock=timeoutClockSeconds(p.clock);
+  if(per&&id&&clock!==null&&timeoutPlay(p)&&!nonTeamTimeout(p))
+   fullTimeoutClocks.add(per+':'+id+':'+clock);
+ });
+ ordered.forEach(function(entry){
+  var p=entry.play,per=readPeriod(p),challenge=chargedChallengeTimeout(p);
   if(per>0){minPeriod=Math.min(minPeriod,per);quarterPlays.add(per)}
-  if(!per||!timeoutPlay(p)||nonTeamTimeout(p))return;
+  if(!per||!(challenge||timeoutPlay(p))||nonTeamTimeout(p))return;
   var uniq=p.id||p.playId||p.sequenceNumber||'';
   if(uniq){var key=String(uniq);if(seen.has(key))return;seen.add(key)}
   var id=playTeamId(p,g),prior=quarterTeams[per]||[];
+  if(challenge){
+   // If ESPN also emits a dedicated timeout at this clock for this team,
+   // it is already counted above; don't charge the failed challenge twice.
+   var time=timeoutClockSeconds(p.clock);
+   if(!id||time!==null&&fullTimeoutClocks.has(per+':'+id+':'+time))return;
+   chargedChallenges[id]=(chargedChallenges[id]||0)+1;
+  }
   if(!id&&mandatoryTimeoutPlay(p)&&per<=4){
    // The scorer charges the first automatic mandatory to the home team,
    // then the second to the team not yet charged. Never assign arbitrary stops.
@@ -610,7 +634,7 @@ function calculateTimeouts(raw,g){
  }
  var quarterCounts={};Object.keys(quarterTeams).forEach(function(per){quarterCounts[per]=quarterTeams[per].length});
  return {counts:byPeriod,complete:plays.length>0&&minPeriod===1,
-  approx:approx,quarterCounts:quarterCounts};
+  approx:approx,quarterCounts:quarterCounts,chargedChallenges:chargedChallenges};
 }
 // ESPN's compact core "situation" resource reports timeout availability
 // directly. It is preferred over reconstructing timeout charges from plays.
@@ -641,6 +665,21 @@ function fallbackTimeoutRemaining(data,g,side){
   if(clock!==null&&clock<=180&&(data.quarterCounts[4]||0)>=2)left=Math.min(2,left);
  }
  return left;
+}
+function timeoutRemainingView(data,g,side,live){
+ var fallback=fallbackTimeoutRemaining(data,g,side);
+ var exact=live&&Number.isInteger(live[side])?live[side]:null;
+ var remaining=exact===null?fallback:exact;
+ // ESPN's "situation" field can lag an unsuccessful coach's challenge.
+ // Reconcile ONLY when play-by-play explicitly reports a charged challenge
+ // and the independent timeout count is lower than the situation value.
+ var id=g&&g[side]&&g[side].id;
+ var bucket=Number((g.status||{}).period||0)>4?String(g.status.period):'REG';
+ var inferred=data&&data.approx&&data.approx[bucket]&&data.approx[bucket][id];
+ var charged=data&&data.chargedChallenges&&data.chargedChallenges[id];
+ var reconciled=exact!==null&&fallback!==null&&charged&&!inferred&&fallback<exact;
+ if(reconciled)remaining=fallback;
+ return {remaining:remaining,reconciled:!!reconciled,estimated:exact===null&&!!inferred};
 }
 async function pollTimeoutSituation(gameId,competitionId,serial){
  try{
@@ -1449,13 +1488,16 @@ function renderScore(){
    var data=state.timeoutData||{counts:{},complete:false},ot=period>4,bucket=ot?String(period):'REG';
    var official=statusOf(g)===2&&state.timeoutLive&&Date.now()-state.timeoutLiveAt<60000;
    var caption='TIMEOUTS LEFT · '+(ot?periodLabel(period):'REG');
+   var reconciled=false;
    var renderCount=function(t,side){
-    var left=official?state.timeoutLive[side]:fallbackTimeoutRemaining(data,g,side);
-    var inferred=!official&&data.approx&&data.approx[bucket]&&data.approx[bucket][t.id];
-    return '<span class="team-to">'+esc(t.abbr)+' <strong>'+(inferred?'≈':'')+(left===null?'—':String(left))+'</strong></span>';
+    var result=timeoutRemainingView(data,g,side,official?state.timeoutLive:null);
+    if(result.reconciled)reconciled=true;
+    return '<span class="team-to">'+esc(t.abbr)+' <strong>'+(result.estimated?'≈':'')+
+     (result.remaining===null?'—':String(result.remaining))+'</strong></span>';
    };
    counter.innerHTML='<span class="to-label">'+esc(caption)+'</span>'+renderCount(g.away,'away')+renderCount(g.home,'home');
-   counter.title=official?'Timeouts remaining from ESPN live game situation':
+   counter.title=reconciled?'ESPN timeout status adjusted for a charged unsuccessful coach challenge':
+    official?'Timeouts remaining from ESPN live game situation':
     data.complete?'Timeouts remaining inferred from ESPN play-by-play and NBA mandatory-timeout rules; ≈ indicates an inferred charge':
     'Timeout data unavailable or incomplete';
   }

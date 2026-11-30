@@ -9,7 +9,7 @@ const from=src.indexOf('function playType(p){');
 const end=src.indexOf('function latestTimeoutInfo(',from);
 const code=src.slice(from,end);
 const api=new Function('env','const {allPlays,readPeriod}=env;\n'+code+
- '\nreturn {timeoutPlay,mandatoryTimeoutPlay,nonTeamTimeout,calculateTimeouts,parseTimeoutSituation,fallbackTimeoutRemaining};')({
+ '\nreturn {timeoutPlay,mandatoryTimeoutPlay,nonTeamTimeout,calculateTimeouts,parseTimeoutSituation,fallbackTimeoutRemaining,chargedChallengeTimeout,timeoutRemainingView};')({
  allPlays:r=>r.plays||[],
  readPeriod:p=>p.period?.number||0
 });
@@ -88,4 +88,52 @@ test('lightweight official lookup is throttled and ignores stale games',()=>{
  assert.match(src,/serial!==state\.serial\|\|state\.id!==gameId/);
  assert.match(src,/statusOf\(g\)===2/);
  assert.match(src,/TIMEOUTS LEFT/);
+});
+
+function challenge(period,clock,team,id,charged){
+ return {id,period:{number:period},clock:{displayValue:clock},team:{id:team},
+  type:{text:charged?"Coach's Challenge (Replay Supports Call)":"Coach's Challenge (Overturned)"},
+  text:charged?'(00:01.8) [Trail Blazers] COACH\\'S CHALLENGE (REPLAY SUPPORTS CALL) [Trail Blazers] charged with a timeout':
+   "[Trail Blazers] COACH'S CHALLENGE (CALL OVERTURNED) [Trail Blazers] retain their timeout"};
+}
+test('NO at POR Q4 1.8: charged unsuccessful challenge reduces Portland from 1 to 0',()=>{
+ const g={away:{id:'3',abbr:'NO',name:'Pelicans'},home:{id:'22',abbr:'POR',name:'Trail Blazers'},
+  status:{period:4,displayClock:'0:01.8',type:{state:'in'}}};
+ const plays=[
+  event(1,'9:00','Full Timeout','n1','3'),event(1,'5:00','Full Timeout','p1','22'),
+  event(2,'9:00','Full Timeout','n2','3'),event(2,'4:00','Full Timeout','p2','22'),
+  event(3,'9:00','Full Timeout','n3','3'),event(3,'5:00','Full Timeout','p3','22'),
+  event(4,'10:00','Full Timeout','p4','22'),event(4,'9:00','Full Timeout','n4','3'),
+  event(4,'8:00','Full Timeout','p5','22'),event(4,'7:00','Full Timeout','n5','3'),
+  event(4,'6:00','Full Timeout','p6','22'),
+  challenge(4,'0:01.8','22','failed-por',true)
+ ];
+ const data=api.calculateTimeouts({plays},g);
+ assert.equal(data.chargedChallenges['22'],1);
+ assert.equal(data.counts.REG['22'],7);
+ assert.equal(api.fallbackTimeoutRemaining(data,g,'home'),0);
+ assert.deepEqual(api.timeoutRemainingView(data,g,'home',{away:0,home:1}),{
+  remaining:0,reconciled:true,estimated:false
+ });
+});
+test('successful coach challenges retain timeout and never increase the count',()=>{
+ const events=[event(1,'9:00','Full Timeout','p1','9'),
+  challenge(1,'8:00','9','retained',false)];
+ const data=api.calculateTimeouts({plays:events},game(1,'7:00'));
+ assert.equal(api.chargedChallengeTimeout(events[1]),false);
+ assert.equal(data.chargedChallenges['9'],undefined);
+ assert.equal(data.counts.REG['9'],1);
+});
+test('failed challenge paired with dedicated full timeout must be counted only once',()=>{
+ const failure=challenge(1,'5:44','9','failed',true),full=event(1,'5:44','Full Timeout','full','9');
+ const data=api.calculateTimeouts({plays:[event(1,'9:00','Jump Shot','first'),failure,full]},game(1,'3:30'));
+ assert.equal(data.counts.REG['9'],1);
+ assert.equal(data.chargedChallenges['9'],undefined);
+});
+test('uncharged challenge marker does not cost timeout or override official source',()=>{
+ const marker={id:'challenge-only',period:{number:1},clock:{displayValue:'8:00'},
+  team:{id:'9'},type:{text:"Coach's Challenge"},text:"Warriors Coach's Challenge"};
+ const data=api.calculateTimeouts({plays:[event(1,'9:00','Full Timeout','x','9'),marker]},game(1,'7:30'));
+ assert.equal(data.chargedChallenges['9'],undefined);
+ assert.equal(api.timeoutRemainingView(data,game(1,'7:30'),'home',{away:6,home:6}).remaining,6);
 });
