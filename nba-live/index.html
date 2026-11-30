@@ -606,15 +606,19 @@ function liveStateLabel(g,raw){
 // The existing 1-second score repaint updates the text; no new timer or API.
 var breakCountdown={key:'',started:0};
 function timedBreakLabel(g,live,now){
+ // Keep ESPN's actual quarter and stopped game clock visible beside
+ // the estimated break timer. The game clock is never counted down here.
+ var st=g&&g.status||{},per=Number(st.period||0),clock=String(st.displayClock||'').trim();
+ var gameClock=live&&live.isBreak&&per>0&&clock?' · '+periodLabel(per)+' '+clock:'';
  if(!g||!live||!live.isBreak||!live.key||!live.seconds){
   breakCountdown.key='';breakCountdown.started=0;
-  return live?live.label:'—';
+  return live?live.label+gameClock:'—';
  }
  var key=String(g.id)+':'+live.key;
  if(breakCountdown.key!==key){breakCountdown.key=key;breakCountdown.started=now}
  var left=Math.ceil(live.seconds-(now-breakCountdown.started)/1000);
- if(left<=0)return live.label;
- return live.label+' (~'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')';
+ if(left<=0)return live.label+gameClock;
+ return live.label+' (~'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')'+gameClock;
 }
 
 /* Official ESPN team box score (whole game). Do not reconstruct ALL from plays.

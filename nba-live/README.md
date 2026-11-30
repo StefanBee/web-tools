@@ -116,8 +116,9 @@ The app does not store personal data; localStorage is only used to remember the 
 ## Minimal break countdown
 
 When ESPN recognizes a live timeout, quarter break or halftime, the existing
-score header shows a single approximate countdown such as
-`BOS TIMEOUT (~1:04)` or `HALFTIME (~10:31)`.
+score header shows a single approximate countdown **alongside the frozen game clock**,
+such as `BOS TIMEOUT (~1:04) · Q4 4:32` or `HALFTIME (~10:31) · Q2 0:00`.
+The actual period and game clock always remain visible while a break is reported.
 The team/break label stays visible even if the estimate expires before
 ESPN reports play has resumed.
 
