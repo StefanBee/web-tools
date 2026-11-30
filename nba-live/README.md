@@ -137,7 +137,15 @@ when switching games.
 
 On phones, the game selector uses a 16px control font so iOS Safari does not
 automatically magnify the page when selecting a game. The command search box
-already uses 16px. Accidental double-tap zoom is disabled on the main app and
-overlays, while horizontal table scrolling and intentional pinch accessibility
-remain available. The initial viewport starts at device width and 100% scale.
-No viewport-manipulation script, zoom history or saved setting is added.
+already uses 16px. On mobile, pinch and double-tap zoom are disabled with the normal viewport
+scale limits and `touch-action: pan-x pan-y`, while vertical page scrolling and
+horizontal table swiping continue working. The viewport requests 100% on entry
+and reload; there is no resize script, zoom history or saved setting.
+
+**Firefox iOS caveat:** Firefox's independent per-site **Page Zoom** setting is
+controlled by the browser and can persist over reloads. A web page cannot
+reliably reset that user preference. If the site remains magnified after this
+change, open Firefox's website menu and set Page Zoom to 100% once.
+The zoom lock only controls webpage gestures, not Firefox's own site setting.
+This intentionally prevents pinch magnification on mobile, which may affect
+users who depend on zoom accessibility.

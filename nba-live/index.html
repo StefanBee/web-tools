@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1d2021">
 <meta name="description" content="Keyboard-first, live NBA box scores. Gruvbox, sortable stats, Vim navigation.">
 <title>NBA Live · Web Tools</title>
@@ -172,9 +172,9 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 4px;background:va
 .search-row{display:flex;min-width:0}
 .search-row .search{flex:1;min-width:0}
 @media(max-width:750px){
- html,body{max-width:100%;overflow-x:hidden}
- /* Keep scrolling and pinch accessibility, but prevent accidental double-tap zoom. */
- .app,.overlay{touch-action:manipulation}
+ html,body{max-width:100%;overflow-x:hidden;touch-action:pan-x pan-y}
+ /* A compact score app: allow ordinary table/page panning, not pinch or double-tap zoom. */
+ .app,.overlay{touch-action:pan-x pan-y}
  body{font-size:11.5px}
  .app{padding:6px 6px calc(76px + env(safe-area-inset-bottom));gap:6px}
  .top{gap:7px;grid-template-columns:auto minmax(0,1fr) auto;min-height:34px}
