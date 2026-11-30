@@ -131,3 +131,13 @@ Only the text is updated through the existing 1-second score render.
 No added requests, timers, storage writes, countdown history or UI elements:
 the start timestamp exists in memory only and is discarded on refresh or
 when switching games.
+
+
+## Mobile zoom behavior
+
+On phones, the game selector uses a 16px control font so iOS Safari does not
+automatically magnify the page when selecting a game. The command search box
+already uses 16px. Accidental double-tap zoom is disabled on the main app and
+overlays, while horizontal table scrolling and intentional pinch accessibility
+remain available. The initial viewport starts at device width and 100% scale.
+No viewport-manipulation script, zoom history or saved setting is added.
