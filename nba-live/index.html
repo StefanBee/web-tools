@@ -365,7 +365,7 @@ var PLAYER_COLS=[
 ];
 var TEAM_COLS=[['name','TEAM'],['pts','PTS'],['fg','FG'],['two','2PT'],['three','3PT'],['ft','FT'],['reb','REB'],['to','TO'],['pf','PF']];
 var state={
- games:[],id:'',raw:null,timeoutData:null,players:{away:[],home:[]},extras:{away:[],home:[]},period:'1',followCurrent:true,
+ games:[],id:'',raw:null,timeoutData:null,timeoutLive:null,timeoutLiveAt:0,timeoutPollAt:0,players:{away:[],home:[]},extras:{away:[],home:[]},period:'1',followCurrent:true,
  active:'teams',cursor:{teams:{row:'away',col:'three'},away:{row:'',col:'pts'},home:{row:'',col:'pts'}},
  sort:{teams:{key:null,asc:false},away:{key:'pts',asc:false},home:{key:'pts',asc:false}},
  lastSync:0,error:'',paletteOpen:false,inspector:null,paletteItems:[],paletteIndex:0,pendingG:0,pendingOT:0,fetching:false,serial:0,mobileView:'both',onCourt:{away:new Set(),home:new Set()}
@@ -439,7 +439,7 @@ function game(){return state.games.find(function(g){return g.id===state.id})||nu
 function selectGame(id){
  if(!state.games.some(function(g){return g.id===id}))return;
  var changed=state.id!==id||!state.raw;
- state.id=id;breakCountdown.key='';breakCountdown.started=0;state.serial++;state.fetching=false;state.raw=null;state.timeoutData=null;state.followCurrent=true;state.period=currentPeriod();state.inspector=null;$('inspector-overlay').hidden=true;state.lastSync=0;state.error='';state.players={away:[],home:[]};state.extras={away:[],home:[]};state.onCourt={away:new Set(),home:new Set()};
+ state.id=id;breakCountdown.key='';breakCountdown.started=0;state.serial++;state.fetching=false;state.raw=null;state.timeoutData=null;state.timeoutLive=null;state.timeoutLiveAt=0;state.timeoutPollAt=0;state.followCurrent=true;state.period=currentPeriod();state.inspector=null;$('inspector-overlay').hidden=true;state.lastSync=0;state.error='';state.players={away:[],home:[]};state.extras={away:[],home:[]};state.onCourt={away:new Set(),home:new Set()};
  state.cursor.away.row='';state.cursor.home.row='';
  try{localStorage.setItem('nba-live-last-game',id)}catch(_){}
  updatePicker();render();
@@ -520,22 +520,25 @@ function periodChoices(){
  return Array.from({length:max},function(_,i){return String(i+1)}).concat(['ALL']);
 }
 function playType(p){return String((p.type||{}).text||(p.type||{}).name||'')}
+function mandatoryTimeoutPlay(p){
+ var kind=playType(p)+' '+String(p.text||'');
+ return /\bmandatory[\s-]*(?:team[\s-]*)?time[\s-]?out\b|\b(?:tv|media|television)[\s-]*time[\s-]?out\b|\btime[\s-]?out[\s-]*(?:mandatory|tv|media)\b/i.test(kind);
+}
 function timeoutPlay(p){
- // ESPN coach challenges and replay reviews may contain "retain their timeout"
- // in the description. Only a dedicated charged-timeout event is countable.
+ // Distinguish an NBA charged mandatory-TV timeout from uncharged referee stops.
+ if(mandatoryTimeoutPlay(p))return true;
  var type=playType(p).trim();
  if(type)return /^(?:(?:full|short|regular|team|20[\s-]?(?:second|sec)?|30[\s-]?(?:second|sec)?|60[\s-]?(?:second|sec)?)\s+)?time[\s-]?out$/i.test(type);
- // For feeds with no type, only accept clearly labeled timeout events.
  return /\b(?:full|short|regular|team)\s+time[\s-]?out\s*$/i.test(String(p.text||''));
 }
 function nonTeamTimeout(p){
- return /(?:official|mandatory|media|television|tv|referee|commercial)[\s-]*(?:team[\s-]*)?time[\s-]?out|time[\s-]?out[\s-]*(?:official|mandatory|media|tv)/i.test(String(p.text||'')+' '+playType(p));
+ if(mandatoryTimeoutPlay(p))return false;
+ return /(?:official|media|television|tv|referee|commercial)[\s-]*(?:team[\s-]*)?time[\s-]?out|time[\s-]?out[\s-]*(?:official|media|tv)/i.test(String(p.text||'')+' '+playType(p));
 }
 function playTeamId(p,g){
  var given=String((p.team||{}).id||p.teamId||'');
  if(given===g.away.id||given===g.home.id)return given;
  var desc=String(p.text||'').toLowerCase();
- // Some play-by-play records omit team.id. Only infer from a clear team name.
  for(var i=0;i<2;i++){
   var t=i?g.home:g.away;
   if(t.name&&t.name.length>4&&desc.includes(t.name.toLowerCase()))return t.id;
@@ -543,20 +546,112 @@ function playTeamId(p,g){
  }
  return '';
 }
+function timeoutClockSeconds(clock){
+ if(clock==null)return null;
+ if(typeof clock==='object')return timeoutClockSeconds(clock.displayValue!=null?clock.displayValue:clock.value);
+ var parts=String(clock).trim().split(':');
+ if(!parts.length||parts.length>2||!parts.every(function(p){return /^\d+(?:\.\d+)?$/.test(p)}))return null;
+ return parts.length===2?Number(parts[0])*60+Number(parts[1]):Number(parts[0]);
+}
 function calculateTimeouts(raw,g){
- var plays=allPlays(raw),byPeriod={},seen=new Set(),minPeriod=99;
- plays.forEach(function(p){
-  var per=readPeriod(p);if(per>0)minPeriod=Math.min(minPeriod,per);
-  if(!per||!timeoutPlay(p)||nonTeamTimeout(p))return;
-  var id=playTeamId(p,g);if(!id)return;
-  var uniq=p.id||p.playId||p.sequenceNumber||'';
-  if(uniq){var key=String(uniq);if(seen.has(key))return;seen.add(key)}
-  var bucket=per<=4?'REG':String(per);
+ var plays=allPlays(raw),byPeriod={},seen=new Set(),minPeriod=99,
+  quarterTeams={},quarterPlays=new Set(),approx={};
+ function credit(period,id,inferred){
+  var bucket=period<=4?'REG':String(period);
   if(!byPeriod[bucket])byPeriod[bucket]={};
   byPeriod[bucket][id]=(byPeriod[bucket][id]||0)+1;
+  if(!quarterTeams[period])quarterTeams[period]=[];
+  quarterTeams[period].push(id);
+  if(inferred){
+   if(!approx[bucket])approx[bucket]={};
+   approx[bucket][id]=true;
+  }
+ }
+ // ESPN's play list is generally chronological, but corrected events can arrive late.
+ var ordered=plays.map(function(p,i){return {play:p,index:i}}).sort(function(a,b){
+  var pa=readPeriod(a.play),pb=readPeriod(b.play);
+  if(pa!==pb)return pa-pb;
+  var ca=timeoutClockSeconds(a.play.clock),cb=timeoutClockSeconds(b.play.clock);
+  return ca!==null&&cb!==null&&ca!==cb?cb-ca:a.index-b.index;
  });
- return {counts:byPeriod,complete:plays.length>0&&minPeriod===1};
+ ordered.forEach(function(entry){
+  var p=entry.play,per=readPeriod(p);
+  if(per>0){minPeriod=Math.min(minPeriod,per);quarterPlays.add(per)}
+  if(!per||!timeoutPlay(p)||nonTeamTimeout(p))return;
+  var uniq=p.id||p.playId||p.sequenceNumber||'';
+  if(uniq){var key=String(uniq);if(seen.has(key))return;seen.add(key)}
+  var id=playTeamId(p,g),prior=quarterTeams[per]||[];
+  if(!id&&mandatoryTimeoutPlay(p)&&per<=4){
+   // The scorer charges the first automatic mandatory to the home team,
+   // then the second to the team not yet charged. Never assign arbitrary stops.
+   if(prior.length===0)id=g.home.id;
+   else if(prior.length===1)id=prior[0]===g.home.id?g.away.id:g.home.id;
+  }
+  if(id)credit(per,id,false);
+ });
+ // Two mandatory timeouts are required per regulation quarter. When ESPN
+ // omits a charged event, fill the missing mandatory count only after the
+ // relevant clock threshold has passed; mark this estimate as approximate.
+ // Never infer any timeout for a quarter absent from the play feed.
+ var st=g.status||{},current=Number(st.period||0);
+ for(var period=1;period<=Math.min(4,current);period++){
+  if(!quarterPlays.has(period))continue;
+  var ended=period<current||!!((st.type||{}).completed);
+  var clock=period===current?timeoutClockSeconds(st.displayClock):null;
+  var readyFirst=ended||(clock!==null&&clock<=390);
+  var readySecond=ended||(clock!==null&&clock<=150);
+  var prior=quarterTeams[period]||[];
+  if(readyFirst&&!prior.length)credit(period,g.home.id,true);
+  prior=quarterTeams[period]||[];
+  if(readySecond&&prior.length===1){
+   var other=prior[0]===g.home.id?g.away.id:g.home.id;
+   credit(period,other,true);
+  }
+ }
+ var quarterCounts={};Object.keys(quarterTeams).forEach(function(per){quarterCounts[per]=quarterTeams[per].length});
+ return {counts:byPeriod,complete:plays.length>0&&minPeriod===1,
+  approx:approx,quarterCounts:quarterCounts};
 }
+// ESPN's compact core "situation" resource reports timeout availability
+// directly. It is preferred over reconstructing timeout charges from plays.
+function parseTimeoutSituation(raw){
+ if(!raw||typeof raw!=='object')return null;
+ var away=raw.awayTimeouts,home=raw.homeTimeouts;
+ function remaining(v){
+  if(!v||typeof v!=='object')return null;
+  var number=v.timeoutsRemainingCurrent!=null?v.timeoutsRemainingCurrent:v.timeoutsRemaining;
+  if(number==null||number==='')return null;
+  var n=Number(number);
+  return Number.isInteger(n)&&n>=0&&n<=7?n:null;
+ }
+ var a=remaining(away),h=remaining(home);
+ return a!==null&&h!==null?{away:a,home:h}:null;
+}
+function fallbackTimeoutRemaining(data,g,side){
+ if(!g||!data||!data.complete)return null;
+ var period=Number((g.status||{}).period||0),ot=period>4,limit=ot?2:7;
+ var bucket=ot?String(period):'REG',counts=data.counts[bucket]||{};
+ var used=counts[g[side].id]||0;
+ var left=Math.max(0,limit-used);
+ if(period===4){
+  // Fourth-quarter rule: at most four available, then at most two
+  // after both mandatory breaks and the three-minute mark.
+  left=Math.min(4,left);
+  var clock=timeoutClockSeconds((g.status||{}).displayClock);
+  if(clock!==null&&clock<=180&&(data.quarterCounts[4]||0)>=2)left=Math.min(2,left);
+ }
+ return left;
+}
+async function pollTimeoutSituation(gameId,competitionId,serial){
+ try{
+  var url='https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/'+
+   encodeURIComponent(gameId)+'/competitions/'+encodeURIComponent(competitionId)+'/situation?lang=en&region=us';
+  var result=parseTimeoutSituation(await get(url));
+  if(!result||serial!==state.serial||state.id!==gameId)return;
+  state.timeoutLive=result;state.timeoutLiveAt=Date.now();renderScore();
+ }catch(_){/* ESPN core may reject CORS or omit situation: retain play-based fallback. */}
+}
+
 function latestTimeoutInfo(raw,g){
  var st=g.status||{},per=Number(st.period||0),clock=String(st.displayClock||'').trim();
  var plays=allPlays(raw);
@@ -1351,15 +1446,18 @@ function renderScore(){
   var counter=$('timeouts');
   counter.hidden=s===1;
   if(s!==1){
-   var ot=period>4,limit=ot?2:7,bucket=ot?String(period):'REG';
-   var data=state.timeoutData||{counts:{},complete:false},counts=data.counts[bucket]||{};
-   var caption='TIMEOUTS USED · '+(ot?periodLabel(period):'REG');
-   var renderCount=function(t){
-    var used=data.complete?String(counts[t.id]||0):'—';
-    return '<span class="team-to">'+esc(t.abbr)+' <strong>'+used+'/'+limit+'</strong></span>';
+   var data=state.timeoutData||{counts:{},complete:false},ot=period>4,bucket=ot?String(period):'REG';
+   var official=statusOf(g)===2&&state.timeoutLive&&Date.now()-state.timeoutLiveAt<60000;
+   var caption='TIMEOUTS LEFT · '+(ot?periodLabel(period):'REG');
+   var renderCount=function(t,side){
+    var left=official?state.timeoutLive[side]:fallbackTimeoutRemaining(data,g,side);
+    var inferred=!official&&data.approx&&data.approx[bucket]&&data.approx[bucket][t.id];
+    return '<span class="team-to">'+esc(t.abbr)+' <strong>'+(inferred?'≈':'')+(left===null?'—':String(left))+'</strong></span>';
    };
-   counter.innerHTML='<span class="to-label">'+esc(caption)+'</span>'+renderCount(g.away)+renderCount(g.home);
-   counter.title=data.complete?'Charged team timeouts counted from ESPN play-by-play':'Timeout data unavailable or incomplete';
+   counter.innerHTML='<span class="to-label">'+esc(caption)+'</span>'+renderCount(g.away,'away')+renderCount(g.home,'home');
+   counter.title=official?'Timeouts remaining from ESPN live game situation':
+    data.complete?'Timeouts remaining inferred from ESPN play-by-play and NBA mandatory-timeout rules; ≈ indicates an inferred charge':
+    'Timeout data unavailable or incomplete';
   }
   $('title-away').textContent=g.away.name.toUpperCase()+' · '+g.away.abbr+' · AWAY';
   $('title-home').textContent=g.home.name.toUpperCase()+' · '+g.home.abbr+' · HOME';
@@ -1405,6 +1503,12 @@ async function loadBox(){
   // A manually selected quarter or ALL must survive every 12s refresh.
   if(state.followCurrent)state.period=currentPeriod();
   state.timeoutData=g?calculateTimeouts(raw,g):null;
+  var embedded=parseTimeoutSituation(raw.situation||comp.situation);
+  if(embedded){state.timeoutLive=embedded;state.timeoutLiveAt=Date.now()}
+  else if(g&&statusOf(g)===2&&Date.now()-state.timeoutPollAt>=36000){
+   state.timeoutPollAt=Date.now();
+   pollTimeoutSituation(id,String(comp.id||id),serial);
+  }
   state.players.away=parsePlayers(raw,g?g.away.id:'');
   state.players.home=parsePlayers(raw,g?g.home.id:'');
   state.onCourt=reconstructOnCourt(raw,g,state.players);
