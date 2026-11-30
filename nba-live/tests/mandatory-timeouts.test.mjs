@@ -93,7 +93,7 @@ test('lightweight official lookup is throttled and ignores stale games',()=>{
 function challenge(period,clock,team,id,charged){
  return {id,period:{number:period},clock:{displayValue:clock},team:{id:team},
   type:{text:charged?"Coach's Challenge (Replay Supports Call)":"Coach's Challenge (Overturned)"},
-  text:charged?'(00:01.8) [Trail Blazers] COACH\\'S CHALLENGE (REPLAY SUPPORTS CALL) [Trail Blazers] charged with a timeout':
+  text:charged?'(00:01.8) [Trail Blazers] COACH\'S CHALLENGE (REPLAY SUPPORTS CALL) [Trail Blazers] charged with a timeout':
    "[Trail Blazers] COACH'S CHALLENGE (CALL OVERTURNED) [Trail Blazers] retain their timeout"};
 }
 test('NO at POR Q4 1.8: charged unsuccessful challenge reduces Portland from 1 to 0',()=>{
