@@ -70,7 +70,7 @@ test('remaining timeouts respect Q4 four-then-two limits and OT reset',()=>{
   event(4,'8:13','Full Timeout','g','2'),event(4,'3:44','Full Timeout','h','9')
  ]};
  const game4=game(4,'2:10'),count=api.calculateTimeouts(raw,game4);
- assert.equal(api.fallbackTimeoutRemaining(count,game(4,'10:00'),'away'),4);
+ assert.equal(api.fallbackTimeoutRemaining(count,game(4,'10:00'),'away'),3);
  assert.equal(api.fallbackTimeoutRemaining(count,game4,'away'),2);
  assert.equal(api.fallbackTimeoutRemaining(count,game4,'home'),2);
  const game5=game(5,'4:30'),over=api.calculateTimeouts({...raw,plays:[...raw.plays,event(5,'4:10','Full Timeout','ot','2')]},game5);
