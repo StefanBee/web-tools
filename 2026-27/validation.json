@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-12-07T01:28:22+00:00",
-  "games_archived": 331,
-  "games_reprocessed": 331,
-  "games_validated": 331,
-  "games_with_mismatches": 92,
-  "games_without_mismatches": 239,
-  "team_metric_mismatches": 93,
-  "player_metric_mismatches": 269,
+  "updated_at": "2026-12-08T00:45:05+00:00",
+  "games_archived": 336,
+  "games_reprocessed": 336,
+  "games_validated": 336,
+  "games_with_mismatches": 93,
+  "games_without_mismatches": 243,
+  "team_metric_mismatches": 97,
+  "player_metric_mismatches": 273,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 657,
+        "matched": 667,
         "mismatch": 5
       },
       "blk": {
-        "matched": 641,
+        "matched": 651,
         "mismatch": 21
       },
       "fga": {
-        "matched": 646,
+        "matched": 656,
         "mismatch": 16
       },
       "fgm": {
-        "matched": 661,
+        "matched": 671,
         "mismatch": 1
       },
       "fta": {
-        "matched": 662,
+        "matched": 672,
         "mismatch": 0
       },
       "ftm": {
-        "matched": 662,
+        "matched": 672,
         "mismatch": 0
       },
       "pf": {
-        "matched": 652,
+        "matched": 662,
         "mismatch": 10
       },
       "reb": {
-        "matched": 647,
-        "mismatch": 15
+        "matched": 655,
+        "mismatch": 17
       },
       "stl": {
-        "matched": 654,
-        "mismatch": 8
-      },
-      "to": {
-        "matched": 653,
+        "matched": 663,
         "mismatch": 9
       },
+      "to": {
+        "matched": 662,
+        "mismatch": 10
+      },
       "tpa": {
-        "matched": 654,
+        "matched": 664,
         "mismatch": 8
       },
       "tpm": {
-        "matched": 662,
+        "matched": 672,
         "mismatch": 0
       }
     },
     "player": {
       "ast": {
-        "matched": 7286,
+        "matched": 7391,
         "mismatch": 35
       },
       "blk": {
-        "matched": 7300,
+        "matched": 7405,
         "mismatch": 21
       },
       "fga": {
-        "matched": 7292,
+        "matched": 7397,
         "mismatch": 29
       },
       "fgm": {
-        "matched": 7316,
+        "matched": 7421,
         "mismatch": 5
       },
       "fta": {
-        "matched": 7317,
+        "matched": 7422,
         "mismatch": 4
       },
       "ftm": {
-        "matched": 7319,
+        "matched": 7424,
         "mismatch": 2
       },
       "pf": {
-        "matched": 7306,
+        "matched": 7411,
         "mismatch": 15
       },
       "pts": {
-        "matched": 7314,
+        "matched": 7419,
         "mismatch": 7
       },
       "reb": {
-        "matched": 7260,
-        "mismatch": 61
+        "matched": 7363,
+        "mismatch": 63
       },
       "stl": {
-        "matched": 7273,
-        "mismatch": 48
+        "matched": 7377,
+        "mismatch": 49
       },
       "to": {
-        "matched": 7293,
-        "mismatch": 28
+        "matched": 7397,
+        "mismatch": 29
       },
       "tpa": {
-        "matched": 7309,
+        "matched": 7414,
         "mismatch": 12
       },
       "tpm": {
-        "matched": 7319,
+        "matched": 7424,
         "mismatch": 2
       }
     }
@@ -3013,6 +3013,70 @@
       "metric": "reb",
       "official": 54,
       "observed": 53
+    },
+    {
+      "game_id": "401937100",
+      "scope": "player",
+      "entity_id": "3448",
+      "metric": "stl",
+      "official": 1,
+      "observed": 0
+    },
+    {
+      "game_id": "401937100",
+      "scope": "player",
+      "entity_id": "4396907",
+      "metric": "reb",
+      "official": 1,
+      "observed": 2
+    },
+    {
+      "game_id": "401937100",
+      "scope": "player",
+      "entity_id": "5279133",
+      "metric": "reb",
+      "official": 9,
+      "observed": 8
+    },
+    {
+      "game_id": "401937100",
+      "scope": "player",
+      "entity_id": "5279133",
+      "metric": "to",
+      "official": 2,
+      "observed": 1
+    },
+    {
+      "game_id": "401937100",
+      "scope": "team",
+      "entity_id": "12",
+      "metric": "reb",
+      "official": 35,
+      "observed": 36
+    },
+    {
+      "game_id": "401937100",
+      "scope": "team",
+      "entity_id": "12",
+      "metric": "stl",
+      "official": 10,
+      "observed": 9
+    },
+    {
+      "game_id": "401937100",
+      "scope": "team",
+      "entity_id": "16",
+      "metric": "reb",
+      "official": 41,
+      "observed": 40
+    },
+    {
+      "game_id": "401937100",
+      "scope": "team",
+      "entity_id": "16",
+      "metric": "to",
+      "official": 20,
+      "observed": 19
     }
   ],
   "note": "A matching full-game total does not prove every per-period split is correct; live ESPN feed can be corrected."
