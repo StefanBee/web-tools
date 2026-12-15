@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-12-14T02:38:29+00:00",
-  "games_archived": 368,
-  "games_reprocessed": 368,
-  "games_validated": 368,
-  "games_with_mismatches": 98,
-  "games_without_mismatches": 270,
-  "team_metric_mismatches": 103,
-  "player_metric_mismatches": 284,
+  "updated_at": "2026-12-15T08:54:44+00:00",
+  "games_archived": 381,
+  "games_reprocessed": 381,
+  "games_validated": 381,
+  "games_with_mismatches": 100,
+  "games_without_mismatches": 281,
+  "team_metric_mismatches": 105,
+  "player_metric_mismatches": 286,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 730,
-        "mismatch": 6
+        "matched": 755,
+        "mismatch": 7
       },
       "blk": {
-        "matched": 714,
-        "mismatch": 22
+        "matched": 739,
+        "mismatch": 23
       },
       "fga": {
-        "matched": 718,
+        "matched": 744,
         "mismatch": 18
       },
       "fgm": {
-        "matched": 735,
+        "matched": 761,
         "mismatch": 1
       },
       "fta": {
-        "matched": 736,
+        "matched": 762,
         "mismatch": 0
       },
       "ftm": {
-        "matched": 736,
+        "matched": 762,
         "mismatch": 0
       },
       "pf": {
-        "matched": 725,
+        "matched": 751,
         "mismatch": 11
       },
       "reb": {
-        "matched": 718,
+        "matched": 744,
         "mismatch": 18
       },
       "stl": {
-        "matched": 727,
+        "matched": 753,
         "mismatch": 9
       },
       "to": {
-        "matched": 726,
+        "matched": 752,
         "mismatch": 10
       },
       "tpa": {
-        "matched": 728,
+        "matched": 754,
         "mismatch": 8
       },
       "tpm": {
-        "matched": 736,
+        "matched": 762,
         "mismatch": 0
       }
     },
     "player": {
       "ast": {
-        "matched": 8095,
-        "mismatch": 36
+        "matched": 8382,
+        "mismatch": 37
       },
       "blk": {
-        "matched": 8107,
-        "mismatch": 24
+        "matched": 8394,
+        "mismatch": 25
       },
       "fga": {
-        "matched": 8100,
+        "matched": 8388,
         "mismatch": 31
       },
       "fgm": {
-        "matched": 8126,
+        "matched": 8414,
         "mismatch": 5
       },
       "fta": {
-        "matched": 8127,
+        "matched": 8415,
         "mismatch": 4
       },
       "ftm": {
-        "matched": 8129,
+        "matched": 8417,
         "mismatch": 2
       },
       "pf": {
-        "matched": 8114,
+        "matched": 8402,
         "mismatch": 17
       },
       "pts": {
-        "matched": 8124,
+        "matched": 8412,
         "mismatch": 7
       },
       "reb": {
-        "matched": 8067,
+        "matched": 8355,
         "mismatch": 64
       },
       "stl": {
-        "matched": 8082,
+        "matched": 8370,
         "mismatch": 49
       },
       "to": {
-        "matched": 8100,
+        "matched": 8388,
         "mismatch": 31
       },
       "tpa": {
-        "matched": 8119,
+        "matched": 8407,
         "mismatch": 12
       },
       "tpm": {
-        "matched": 8129,
+        "matched": 8417,
         "mismatch": 2
       }
     }
@@ -3117,6 +3117,38 @@
       "metric": "ast",
       "official": 23,
       "observed": 22
+    },
+    {
+      "game_id": "401910104",
+      "scope": "player",
+      "entity_id": "4066218",
+      "metric": "blk",
+      "official": 2,
+      "observed": 1
+    },
+    {
+      "game_id": "401910104",
+      "scope": "team",
+      "entity_id": "30",
+      "metric": "blk",
+      "official": 9,
+      "observed": 8
+    },
+    {
+      "game_id": "401910109",
+      "scope": "player",
+      "entity_id": "3138160",
+      "metric": "ast",
+      "official": 4,
+      "observed": 5
+    },
+    {
+      "game_id": "401910109",
+      "scope": "team",
+      "entity_id": "6",
+      "metric": "ast",
+      "official": 24,
+      "observed": 25
     },
     {
       "game_id": "401937100",
