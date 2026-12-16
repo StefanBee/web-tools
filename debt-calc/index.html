@@ -17,7 +17,7 @@ html, body {
     margin: 0;
     padding: 0;
     width: 100%;
-    min-height: 100%;
+    min-height: 100vh;
     background: #282828;
     color: #ebdbb2;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -319,20 +319,16 @@ button:active {
     let touchStartY = 0;
     let touchStartTarget = null;
 
-    document.getElementById("app").addEventListener("touchstart", event => {
+    document.addEventListener("touchstart", event => {
         if (event.touches.length !== 1) {
             touchStartTarget = null;
             return;
         }
         const target = event.target;
-        // Do not change tracks while an input is focused / being edited.
-        if (document.activeElement && document.activeElement.matches("input, textarea, [contenteditable='true']")) {
-            touchStartTarget = null;
-            return;
-        }
-        // Elsewhere, allow swipes across nearly the entire app surface.
-        // Buttons and controls remain excluded.
-        if (target.closest("button, select, textarea, [contenteditable='true']")) {
+        // Ignore gestures that begin on an editable field or control.
+        // A field may remain focused after editing; that must not block swipes
+        // in the empty page area beneath a short table.
+        if (target.closest("input, textarea, button, select, [contenteditable='true']")) {
             touchStartTarget = null;
             return;
         }
@@ -341,7 +337,7 @@ button:active {
         touchStartTarget = target;
     }, { passive: true });
 
-    document.getElementById("app").addEventListener("touchend", event => {
+    document.addEventListener("touchend", event => {
         if (!touchStartTarget || event.changedTouches.length !== 1) return;
         const dx = event.changedTouches[0].clientX - touchStartX;
         const dy = event.changedTouches[0].clientY - touchStartY;
@@ -350,7 +346,7 @@ button:active {
         switchTrackBySwipe(dx < 0 ? 1 : -1);
     }, { passive: true });
 
-    document.getElementById("app").addEventListener("touchcancel", () => {
+    document.addEventListener("touchcancel", () => {
         touchStartTarget = null;
     }, { passive: true });
 
