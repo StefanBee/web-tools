@@ -325,8 +325,13 @@ button:active {
             return;
         }
         const target = event.target;
-        // Allow swipes to begin on table inputs: they occupy most of the page.
-        // Keep buttons and other interactive controls out of gesture handling.
+        // Do not change tracks while an input is focused / being edited.
+        if (document.activeElement && document.activeElement.matches("input, textarea, [contenteditable='true']")) {
+            touchStartTarget = null;
+            return;
+        }
+        // Elsewhere, allow swipes across nearly the entire app surface.
+        // Buttons and controls remain excluded.
         if (target.closest("button, select, textarea, [contenteditable='true']")) {
             touchStartTarget = null;
             return;
