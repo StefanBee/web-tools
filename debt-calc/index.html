@@ -325,7 +325,9 @@ button:active {
             return;
         }
         const target = event.target;
-        if (target.closest("input, textarea, button, select, [contenteditable='true']")) {
+        // Allow swipes to begin on table inputs: they occupy most of the page.
+        // Keep buttons and other interactive controls out of gesture handling.
+        if (target.closest("button, select, textarea, [contenteditable='true']")) {
             touchStartTarget = null;
             return;
         }
