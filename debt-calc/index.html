@@ -236,6 +236,22 @@ button:active {
         return Array.from({ length: count }, () => ({ amount: "", context: "" }));
     }
 
+    // On load, discard only blank rows outside the populated range.
+    // Blank rows between populated rows are meaningful and must remain.
+    function trimRowsOnLoad(savedRows) {
+        const normalized = (Array.isArray(savedRows) ? savedRows : []).map(row => ({
+            amount: String(row?.amount ?? ""),
+            context: String(row?.context ?? "")
+        }));
+        const first = normalized.findIndex(row => row.amount.trim() !== "" || row.context.trim() !== "");
+        if (first === -1) return createEmptyRows(INITIAL_ROWS);
+        let last = normalized.length - 1;
+        while (last > first && normalized[last].amount.trim() === "" && normalized[last].context.trim() === "") {
+            last--;
+        }
+        return normalized.slice(first, last + 1);
+    }
+
     function makeTrack(name) {
         return {
             id: "track-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
@@ -258,7 +274,7 @@ button:active {
             // Preserve and migrate the original single-table data.
             if (Array.isArray(parsed)) {
                 const first = makeTrack("My debts");
-                first.rows = parsed.length ? parsed : createEmptyRows(INITIAL_ROWS);
+                first.rows = trimRowsOnLoad(parsed);
                 tracks = [first];
                 activeTrackId = first.id;
                 return;
@@ -268,9 +284,7 @@ button:active {
                 tracks = parsed.tracks.map((track, index) => ({
                     id: track.id || ("track-migrated-" + index),
                     name: typeof track.name === "string" ? track.name : "Track " + (index + 1),
-                    rows: Array.isArray(track.rows) && track.rows.length
-                        ? track.rows.map(row => ({ amount: String(row.amount ?? ""), context: String(row.context ?? "") }))
-                        : createEmptyRows(INITIAL_ROWS)
+                    rows: trimRowsOnLoad(track.rows)
                 }));
                 activeTrackId = tracks.some(track => track.id === parsed.activeTrackId)
                     ? parsed.activeTrackId : tracks[0].id;
