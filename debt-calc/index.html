@@ -303,6 +303,50 @@ button:active {
         return tracks.find(track => track.id === activeTrackId) || tracks[0];
     }
 
+    function switchTrackBySwipe(direction) {
+        if (tracks.length < 2) return;
+        const currentIndex = tracks.findIndex(track => track.id === activeTrackId);
+        const nextIndex = currentIndex + direction;
+        if (nextIndex < 0 || nextIndex >= tracks.length) return;
+        activeTrackId = tracks[nextIndex].id;
+        rows = activeTrack().rows;
+        save();
+        render();
+    }
+
+    // Horizontal swipes navigate tracks; vertical gestures remain native scrolling.
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTarget = null;
+
+    document.getElementById("app").addEventListener("touchstart", event => {
+        if (event.touches.length !== 1) {
+            touchStartTarget = null;
+            return;
+        }
+        const target = event.target;
+        if (target.closest("input, textarea, button, select, [contenteditable='true']")) {
+            touchStartTarget = null;
+            return;
+        }
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        touchStartTarget = target;
+    }, { passive: true });
+
+    document.getElementById("app").addEventListener("touchend", event => {
+        if (!touchStartTarget || event.changedTouches.length !== 1) return;
+        const dx = event.changedTouches[0].clientX - touchStartX;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        touchStartTarget = null;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        switchTrackBySwipe(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    document.getElementById("app").addEventListener("touchcancel", () => {
+        touchStartTarget = null;
+    }, { passive: true });
+
     function save() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ activeTrackId, tracks }));
     }
