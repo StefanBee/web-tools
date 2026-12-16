@@ -1,18 +1,18 @@
 {
   "season": "2026-27",
-  "updated_at": "2026-12-16T05:11:52+00:00",
-  "games": 382,
-  "team_periods": 3090,
+  "updated_at": "2026-12-16T20:24:38+00:00",
+  "games": 383,
+  "team_periods": 3098,
   "newly_archived": 1,
-  "unchanged": 25,
+  "unchanged": 26,
   "pending_games": 0,
   "scoreboard_errors": 0,
   "note": "Period stats other than score are estimates reconstructed from ESPN plays; raw source retained.",
   "validation": {
     "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-    "games_validated": 382,
-    "games_with_mismatches": 100,
-    "team_metric_mismatches": 105,
-    "player_metric_mismatches": 286
+    "games_validated": 383,
+    "games_with_mismatches": 101,
+    "team_metric_mismatches": 108,
+    "player_metric_mismatches": 289
   }
 }
