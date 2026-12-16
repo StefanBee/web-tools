@@ -170,6 +170,21 @@ button:active {
         }
     }
 
+.controls {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+#copyButton {
+    padding:6px 4px;
+    color:#928374;
+    font-size:13px;
+    opacity:0.75;
+}
+
+#copyButton:active { opacity:0.45; }
+
 .clear-row {
     width: 22px;
     height: 30px;
@@ -213,6 +228,7 @@ button:active {
     </div>
 
     <div class="controls">
+        <button id="copyButton" type="button">Copy</button>
         <button id="clearButton" type="button">Clear</button>
     </div>
 </div>
@@ -223,6 +239,7 @@ button:active {
     const rowsContainer = document.getElementById("rows");
     const totalValue = document.getElementById("totalValue");
     const clearButton = document.getElementById("clearButton");
+    const copyButton = document.getElementById("copyButton");
     const addEntryButton = document.getElementById("addEntryButton");
     const trackBar = document.getElementById("trackBar");
     const trackNameInput = document.getElementById("trackName");
@@ -564,6 +581,59 @@ button:active {
         const amountInputs = rowsContainer.querySelectorAll(".amount");
         if (amountInputs[targetIndex]) amountInputs[targetIndex].focus();
     });
+
+    function buildTrackText() {
+        const track = activeTrack();
+        const lines = rows
+            .filter(row => row.amount.trim() !== "" || row.context.trim() !== "")
+            .map(row => {
+                const amount = row.amount.trim();
+                const context = row.context.trim();
+                return amount && context ? amount + " — " + context : (amount || "— " + context);
+            });
+
+        let total = 0;
+        for (const row of rows) {
+            const value = parseAmount(row.amount);
+            if (value !== null) total += value;
+        }
+        total = Math.round(total * 100) / 100;
+
+        return [track.name.trim() || "Unnamed", "", ...lines, "", "Total: " + formatNumber(total)].join("\n");
+    }
+
+    async function copyTrackText() {
+        const text = buildTrackText();
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                throw new Error("Clipboard API unavailable");
+            }
+        } catch (error) {
+            // Fallback for browsers where the Clipboard API is unavailable.
+            const temporary = document.createElement("textarea");
+            temporary.value = text;
+            temporary.setAttribute("readonly", "");
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            temporary.style.pointerEvents = "none";
+            document.body.appendChild(temporary);
+            temporary.select();
+            temporary.setSelectionRange(0, temporary.value.length);
+            const copied = document.execCommand("copy");
+            temporary.remove();
+            if (!copied) {
+                copyButton.textContent = "Copy unavailable";
+                return;
+            }
+        }
+
+        copyButton.textContent = "Copied";
+        window.setTimeout(() => { copyButton.textContent = "Copy"; }, 1600);
+    }
+
+    copyButton.addEventListener("click", copyTrackText);
 
     clearButton.addEventListener("click", () => {
         const hasData = rows.some(row => row.amount.trim() !== "" || row.context.trim() !== "");
