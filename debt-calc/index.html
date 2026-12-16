@@ -32,7 +32,7 @@ body {
 }
 
 .track-bar {
-    display:flex; align-items:center; gap:5px; width:100%; margin:0 0 7px;
+    display:flex; align-items:center; justify-content:flex-end; gap:5px; width:100%; margin:0 0 7px;
     overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
 }
 .track-bar::-webkit-scrollbar { display:none; }
@@ -45,13 +45,18 @@ body {
     flex:0 0 30px; width:30px; height:30px; padding:0; border:1px solid #504945;
     border-radius:6px; color:#d79921; font-size:20px; line-height:28px;
 }
-.name-line { min-height:36px; border-bottom:1px solid #504945; background:#282828; }
+.name-line { display:flex; align-items:center; min-height:36px; border-bottom:1px solid #504945; background:#282828; }
 .track-name {
-    display:block; width:100%; height:36px; padding:7px 9px; border:0; border-radius:0;
+    display:block; flex:1; min-width:0; width:100%; height:36px; padding:7px 9px; border:0; border-radius:0;
     outline:none; background:transparent; color:#ebdbb2; font:inherit; font-size:16px;
     -webkit-appearance:none; appearance:none;
 }
 .track-name:focus { background:#3c3836; }
+#deleteTrackButton {
+    flex:0 0 34px; width:34px; height:36px; padding:0;
+    color:#665c54; font-size:17px; line-height:36px; text-align:center;
+}
+#deleteTrackButton:active { color:#fb4934; }
 
 .receipt {
     width: 100%;
@@ -79,7 +84,7 @@ body {
 .row {
     display: grid;
     grid-template-columns: 86px minmax(0, 1fr) 22px;
-    min-height: 32px;
+    min-height: 30px;
     border-bottom: 1px solid #3c3836;
 }
 
@@ -87,7 +92,7 @@ body {
 .context {
     width: 100%;
     min-width: 0;
-    height: 32px;
+    height: 30px;
     border: 0;
     border-radius: 0;
     outline: none;
@@ -95,7 +100,7 @@ body {
     color: #ebdbb2;
     font-family: inherit;
     font-size: 16px;
-    padding: 4px 8px;
+    padding: 3px 8px;
     margin: 0;
     -webkit-appearance: none;
     appearance: none;
@@ -167,11 +172,11 @@ button:active {
 
 .clear-row {
     width: 22px;
-    height: 32px;
+    height: 30px;
     padding: 0;
     color: #665c54;
     font-size: 14px;
-    line-height: 32px;
+    line-height: 30px;
     text-align: center;
     opacity: 0.45;
 }
@@ -191,6 +196,7 @@ button:active {
         <div class="name-line">
             <input id="trackName" class="track-name" type="text" autocomplete="off"
                 autocapitalize="words" enterkeyhint="next" aria-label="Track name" placeholder="Name">
+            <button id="deleteTrackButton" type="button" aria-label="Delete this track" title="Delete track" hidden>×</button>
         </div>
         <div class="header">
             <div>Amount</div>
@@ -220,6 +226,7 @@ button:active {
     const addEntryButton = document.getElementById("addEntryButton");
     const trackBar = document.getElementById("trackBar");
     const trackNameInput = document.getElementById("trackName");
+    const deleteTrackButton = document.getElementById("deleteTrackButton");
 
     let tracks = [];
     let activeTrackId = null;
@@ -319,12 +326,17 @@ button:active {
             trackNameInput.select();
         });
         trackBar.appendChild(addTrack);
+        // Keep the most recently added / active tabs in view on narrow screens.
+        if (tracks.length > 1) {
+            requestAnimationFrame(() => { trackBar.scrollLeft = trackBar.scrollWidth; });
+        }
     }
 
     function render() {
         const track = activeTrack();
         rows = track.rows;
         trackNameInput.value = track.name;
+        deleteTrackButton.hidden = tracks.length <= 1;
         renderTrackBar();
         rowsContainer.innerHTML = "";
 
@@ -407,6 +419,21 @@ button:active {
         save();
         const activeTab = trackBar.querySelector(".track-tab.active");
         if (activeTab) activeTab.textContent = trackNameInput.value.trim() || "Unnamed";
+    });
+
+    deleteTrackButton.addEventListener("click", () => {
+        if (tracks.length <= 1) return;
+        const track = activeTrack();
+        const label = track.name.trim() || "this track";
+        if (!confirm("Delete “" + label + "” and all its entries?")) return;
+
+        const removedIndex = tracks.findIndex(item => item.id === activeTrackId);
+        tracks = tracks.filter(item => item.id !== activeTrackId);
+        const nextIndex = Math.min(removedIndex, tracks.length - 1);
+        activeTrackId = tracks[nextIndex].id;
+        rows = activeTrack().rows;
+        save();
+        render();
     });
 
     trackNameInput.addEventListener("keydown", event => {
