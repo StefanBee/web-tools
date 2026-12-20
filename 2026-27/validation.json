@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-12-19T22:29:59+00:00",
-  "games_archived": 411,
-  "games_reprocessed": 411,
-  "games_validated": 411,
-  "games_with_mismatches": 105,
-  "games_without_mismatches": 306,
+  "updated_at": "2026-12-20T16:17:52+00:00",
+  "games_archived": 415,
+  "games_reprocessed": 415,
+  "games_validated": 415,
+  "games_with_mismatches": 106,
+  "games_without_mismatches": 309,
   "team_metric_mismatches": 112,
-  "player_metric_mismatches": 291,
+  "player_metric_mismatches": 293,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 814,
+        "matched": 822,
         "mismatch": 8
       },
       "blk": {
-        "matched": 798,
+        "matched": 806,
         "mismatch": 24
       },
       "fga": {
-        "matched": 804,
+        "matched": 812,
         "mismatch": 18
       },
       "fgm": {
-        "matched": 821,
+        "matched": 829,
         "mismatch": 1
       },
       "fta": {
-        "matched": 822,
+        "matched": 830,
         "mismatch": 0
       },
       "ftm": {
-        "matched": 822,
+        "matched": 830,
         "mismatch": 0
       },
       "pf": {
-        "matched": 807,
+        "matched": 815,
         "mismatch": 15
       },
       "reb": {
-        "matched": 804,
+        "matched": 812,
         "mismatch": 18
       },
       "stl": {
-        "matched": 812,
+        "matched": 820,
         "mismatch": 10
       },
       "to": {
-        "matched": 812,
+        "matched": 820,
         "mismatch": 10
       },
       "tpa": {
-        "matched": 814,
+        "matched": 822,
         "mismatch": 8
       },
       "tpm": {
-        "matched": 822,
+        "matched": 830,
         "mismatch": 0
       }
     },
     "player": {
       "ast": {
-        "matched": 9035,
+        "matched": 9114,
         "mismatch": 38
       },
       "blk": {
-        "matched": 9048,
+        "matched": 9127,
         "mismatch": 25
       },
       "fga": {
-        "matched": 9042,
+        "matched": 9121,
         "mismatch": 31
       },
       "fgm": {
-        "matched": 9068,
+        "matched": 9147,
         "mismatch": 5
       },
       "fta": {
-        "matched": 9069,
+        "matched": 9148,
         "mismatch": 4
       },
       "ftm": {
-        "matched": 9071,
+        "matched": 9150,
         "mismatch": 2
       },
       "pf": {
-        "matched": 9052,
+        "matched": 9131,
         "mismatch": 21
       },
       "pts": {
-        "matched": 9066,
+        "matched": 9145,
         "mismatch": 7
       },
       "reb": {
-        "matched": 9009,
+        "matched": 9088,
         "mismatch": 64
       },
       "stl": {
-        "matched": 9024,
-        "mismatch": 49
+        "matched": 9101,
+        "mismatch": 51
       },
       "to": {
-        "matched": 9042,
+        "matched": 9121,
         "mismatch": 31
       },
       "tpa": {
-        "matched": 9061,
+        "matched": 9140,
         "mismatch": 12
       },
       "tpm": {
-        "matched": 9071,
+        "matched": 9150,
         "mismatch": 2
       }
     }
@@ -3245,6 +3245,22 @@
       "metric": "pf",
       "official": 22,
       "observed": 21
+    },
+    {
+      "game_id": "401910147",
+      "scope": "player",
+      "entity_id": "4593125",
+      "metric": "stl",
+      "official": 1,
+      "observed": 0
+    },
+    {
+      "game_id": "401910147",
+      "scope": "player",
+      "entity_id": "4873153",
+      "metric": "stl",
+      "official": 1,
+      "observed": 2
     },
     {
       "game_id": "401937100",
