@@ -1,10 +1,10 @@
 {
   "season": "2026-27",
-  "updated_at": "2026-12-23T18:09:58+00:00",
+  "updated_at": "2026-12-23T23:50:41+00:00",
   "games": 438,
   "team_periods": 3540,
-  "newly_archived": 3,
-  "unchanged": 24,
+  "newly_archived": 0,
+  "unchanged": 27,
   "pending_games": 0,
   "scoreboard_errors": 0,
   "note": "Period stats other than score are estimates reconstructed from ESPN plays; raw source retained.",
