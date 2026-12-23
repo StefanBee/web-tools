@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-12-22T23:56:32+00:00",
-  "games_archived": 435,
-  "games_reprocessed": 435,
-  "games_validated": 435,
+  "updated_at": "2026-12-23T18:10:12+00:00",
+  "games_archived": 438,
+  "games_reprocessed": 438,
+  "games_validated": 438,
   "games_with_mismatches": 108,
-  "games_without_mismatches": 327,
+  "games_without_mismatches": 330,
   "team_metric_mismatches": 118,
   "player_metric_mismatches": 299,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 862,
+        "matched": 868,
         "mismatch": 8
       },
       "blk": {
-        "matched": 844,
+        "matched": 850,
         "mismatch": 26
       },
       "fga": {
-        "matched": 851,
+        "matched": 857,
         "mismatch": 19
       },
       "fgm": {
-        "matched": 869,
+        "matched": 875,
         "mismatch": 1
       },
       "fta": {
-        "matched": 870,
+        "matched": 876,
         "mismatch": 0
       },
       "ftm": {
-        "matched": 870,
+        "matched": 876,
         "mismatch": 0
       },
       "pf": {
-        "matched": 855,
+        "matched": 861,
         "mismatch": 15
       },
       "reb": {
-        "matched": 851,
+        "matched": 857,
         "mismatch": 19
       },
       "stl": {
-        "matched": 859,
+        "matched": 865,
         "mismatch": 11
       },
       "to": {
-        "matched": 860,
+        "matched": 866,
         "mismatch": 10
       },
       "tpa": {
-        "matched": 861,
+        "matched": 867,
         "mismatch": 9
       },
       "tpm": {
-        "matched": 870,
+        "matched": 876,
         "mismatch": 0
       }
     },
     "player": {
       "ast": {
-        "matched": 9539,
+        "matched": 9600,
         "mismatch": 38
       },
       "blk": {
-        "matched": 9550,
+        "matched": 9611,
         "mismatch": 27
       },
       "fga": {
-        "matched": 9545,
+        "matched": 9606,
         "mismatch": 32
       },
       "fgm": {
-        "matched": 9572,
+        "matched": 9633,
         "mismatch": 5
       },
       "fta": {
-        "matched": 9573,
+        "matched": 9634,
         "mismatch": 4
       },
       "ftm": {
-        "matched": 9575,
+        "matched": 9636,
         "mismatch": 2
       },
       "pf": {
-        "matched": 9556,
+        "matched": 9617,
         "mismatch": 21
       },
       "pts": {
-        "matched": 9570,
+        "matched": 9631,
         "mismatch": 7
       },
       "reb": {
-        "matched": 9512,
+        "matched": 9573,
         "mismatch": 65
       },
       "stl": {
-        "matched": 9525,
+        "matched": 9586,
         "mismatch": 52
       },
       "to": {
-        "matched": 9546,
+        "matched": 9607,
         "mismatch": 31
       },
       "tpa": {
-        "matched": 9564,
+        "matched": 9625,
         "mismatch": 13
       },
       "tpm": {
-        "matched": 9575,
+        "matched": 9636,
         "mismatch": 2
       }
     }
