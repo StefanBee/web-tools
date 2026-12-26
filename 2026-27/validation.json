@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-12-26T16:57:41+00:00",
-  "games_archived": 458,
-  "games_reprocessed": 458,
-  "games_validated": 458,
-  "games_with_mismatches": 110,
-  "games_without_mismatches": 348,
-  "team_metric_mismatches": 129,
-  "player_metric_mismatches": 309,
+  "updated_at": "2026-12-26T22:59:05+00:00",
+  "games_archived": 460,
+  "games_reprocessed": 460,
+  "games_validated": 460,
+  "games_with_mismatches": 111,
+  "games_without_mismatches": 349,
+  "team_metric_mismatches": 131,
+  "player_metric_mismatches": 311,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 907,
+        "matched": 911,
         "mismatch": 9
       },
       "blk": {
-        "matched": 890,
-        "mismatch": 26
+        "matched": 893,
+        "mismatch": 27
       },
       "fga": {
-        "matched": 895,
-        "mismatch": 21
+        "matched": 898,
+        "mismatch": 22
       },
       "fgm": {
-        "matched": 914,
+        "matched": 918,
         "mismatch": 2
       },
       "fta": {
-        "matched": 915,
+        "matched": 919,
         "mismatch": 1
       },
       "ftm": {
-        "matched": 915,
+        "matched": 919,
         "mismatch": 1
       },
       "pf": {
-        "matched": 901,
+        "matched": 905,
         "mismatch": 15
       },
       "reb": {
-        "matched": 894,
+        "matched": 898,
         "mismatch": 22
       },
       "stl": {
-        "matched": 905,
+        "matched": 909,
         "mismatch": 11
       },
       "to": {
-        "matched": 906,
+        "matched": 910,
         "mismatch": 10
       },
       "tpa": {
-        "matched": 906,
+        "matched": 910,
         "mismatch": 10
       },
       "tpm": {
-        "matched": 915,
+        "matched": 919,
         "mismatch": 1
       }
     },
     "player": {
       "ast": {
-        "matched": 10055,
+        "matched": 10096,
         "mismatch": 39
       },
       "blk": {
-        "matched": 10067,
-        "mismatch": 27
+        "matched": 10107,
+        "mismatch": 28
       },
       "fga": {
-        "matched": 10060,
-        "mismatch": 34
+        "matched": 10100,
+        "mismatch": 35
       },
       "fgm": {
-        "matched": 10088,
+        "matched": 10129,
         "mismatch": 6
       },
       "fta": {
-        "matched": 10089,
+        "matched": 10130,
         "mismatch": 5
       },
       "ftm": {
-        "matched": 10091,
+        "matched": 10132,
         "mismatch": 3
       },
       "pf": {
-        "matched": 10073,
+        "matched": 10114,
         "mismatch": 21
       },
       "pts": {
-        "matched": 10086,
+        "matched": 10127,
         "mismatch": 8
       },
       "reb": {
-        "matched": 10028,
+        "matched": 10069,
         "mismatch": 66
       },
       "stl": {
-        "matched": 10042,
+        "matched": 10083,
         "mismatch": 52
       },
       "to": {
-        "matched": 10063,
+        "matched": 10104,
         "mismatch": 31
       },
       "tpa": {
-        "matched": 10080,
+        "matched": 10121,
         "mismatch": 14
       },
       "tpm": {
-        "matched": 10091,
+        "matched": 10132,
         "mismatch": 3
       }
     }
@@ -3525,6 +3525,38 @@
       "metric": "tpm",
       "official": 17,
       "observed": 16
+    },
+    {
+      "game_id": "401910188",
+      "scope": "player",
+      "entity_id": "5060701",
+      "metric": "blk",
+      "official": 1,
+      "observed": 0
+    },
+    {
+      "game_id": "401910188",
+      "scope": "player",
+      "entity_id": "5149077",
+      "metric": "fga",
+      "official": 12,
+      "observed": 11
+    },
+    {
+      "game_id": "401910188",
+      "scope": "team",
+      "entity_id": "1",
+      "metric": "fga",
+      "official": 95,
+      "observed": 94
+    },
+    {
+      "game_id": "401910188",
+      "scope": "team",
+      "entity_id": "30",
+      "metric": "blk",
+      "official": 4,
+      "observed": 3
     },
     {
       "game_id": "401937100",
