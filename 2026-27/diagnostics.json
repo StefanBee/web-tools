@@ -1,9 +1,9 @@
 {
   "summary": {
-    "teams_with_fga_mismatch": 22,
-    "total_extra_fga": -2,
-    "missed_shots_with_fouls_at_same_clock": 11,
-    "teams_with_possible_fouled_shots": 7
+    "teams_with_fga_mismatch": 23,
+    "total_extra_fga": -1,
+    "missed_shots_with_fouls_at_same_clock": 13,
+    "teams_with_possible_fouled_shots": 8
   },
   "examples": [
     {
