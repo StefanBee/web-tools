@@ -1,116 +1,116 @@
 {
   "season": "2026-27",
   "parser_version": "structured-2026-11-23-v2-heaves-fouls",
-  "updated_at": "2026-12-31T18:58:28+00:00",
-  "games_archived": 497,
-  "games_reprocessed": 497,
-  "games_validated": 497,
-  "games_with_mismatches": 117,
-  "games_without_mismatches": 380,
-  "team_metric_mismatches": 140,
-  "player_metric_mismatches": 328,
+  "updated_at": "2027-01-01T00:54:36+00:00",
+  "games_archived": 502,
+  "games_reprocessed": 502,
+  "games_validated": 502,
+  "games_with_mismatches": 118,
+  "games_without_mismatches": 384,
+  "team_metric_mismatches": 141,
+  "player_metric_mismatches": 331,
   "metric_reconciliation": {
     "team": {
       "ast": {
-        "matched": 985,
+        "matched": 995,
         "mismatch": 9
       },
       "blk": {
-        "matched": 966,
+        "matched": 976,
         "mismatch": 28
       },
       "fga": {
-        "matched": 971,
+        "matched": 981,
         "mismatch": 23
       },
       "fgm": {
-        "matched": 992,
+        "matched": 1002,
         "mismatch": 2
       },
       "fta": {
-        "matched": 993,
+        "matched": 1003,
         "mismatch": 1
       },
       "ftm": {
-        "matched": 993,
+        "matched": 1003,
         "mismatch": 1
       },
       "pf": {
-        "matched": 978,
+        "matched": 988,
         "mismatch": 16
       },
       "reb": {
-        "matched": 971,
+        "matched": 981,
         "mismatch": 23
       },
       "stl": {
-        "matched": 981,
-        "mismatch": 13
+        "matched": 990,
+        "mismatch": 14
       },
       "to": {
-        "matched": 981,
+        "matched": 991,
         "mismatch": 13
       },
       "tpa": {
-        "matched": 984,
+        "matched": 994,
         "mismatch": 10
       },
       "tpm": {
-        "matched": 993,
+        "matched": 1003,
         "mismatch": 1
       }
     },
     "player": {
       "ast": {
-        "matched": 10912,
+        "matched": 11022,
         "mismatch": 43
       },
       "blk": {
-        "matched": 10926,
+        "matched": 11036,
         "mismatch": 29
       },
       "fga": {
-        "matched": 10919,
+        "matched": 11029,
         "mismatch": 36
       },
       "fgm": {
-        "matched": 10949,
+        "matched": 11059,
         "mismatch": 6
       },
       "fta": {
-        "matched": 10950,
+        "matched": 11060,
         "mismatch": 5
       },
       "ftm": {
-        "matched": 10952,
+        "matched": 11062,
         "mismatch": 3
       },
       "pf": {
-        "matched": 10933,
+        "matched": 11043,
         "mismatch": 22
       },
       "pts": {
-        "matched": 10947,
+        "matched": 11057,
         "mismatch": 8
       },
       "reb": {
-        "matched": 10884,
+        "matched": 10994,
         "mismatch": 71
       },
       "stl": {
-        "matched": 10901,
-        "mismatch": 54
+        "matched": 11008,
+        "mismatch": 57
       },
       "to": {
-        "matched": 10921,
+        "matched": 11031,
         "mismatch": 34
       },
       "tpa": {
-        "matched": 10941,
+        "matched": 11051,
         "mismatch": 14
       },
       "tpm": {
-        "matched": 10952,
+        "matched": 11062,
         "mismatch": 3
       }
     }
@@ -3765,6 +3765,38 @@
       "metric": "to",
       "official": 15,
       "observed": 14
+    },
+    {
+      "game_id": "401910226",
+      "scope": "player",
+      "entity_id": "4845367",
+      "metric": "stl",
+      "official": 3,
+      "observed": 2
+    },
+    {
+      "game_id": "401910226",
+      "scope": "player",
+      "entity_id": "5061568",
+      "metric": "stl",
+      "official": 2,
+      "observed": 1
+    },
+    {
+      "game_id": "401910226",
+      "scope": "player",
+      "entity_id": "5107968",
+      "metric": "stl",
+      "official": 0,
+      "observed": 1
+    },
+    {
+      "game_id": "401910226",
+      "scope": "team",
+      "entity_id": "24",
+      "metric": "stl",
+      "official": 9,
+      "observed": 8
     },
     {
       "game_id": "401937100",
